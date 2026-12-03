@@ -32,6 +32,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.digital_twins_endpoint_servicebus : (
+        (length(v.name) >= 3 && length(v.name) <= 63) && (can(regex("^[A-Za-z0-9][A-Za-z0-9-]+[A-Za-z0-9]$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 3 and 63 characters; must begin with a letter or number, end with a letter or number and contain only letters, numbers, and hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.digital_twins_endpoint_servicebus : (
         length(v.servicebus_primary_connection_string) > 0
       )
     ])
@@ -53,6 +61,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
