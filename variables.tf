@@ -59,10 +59,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.digital_twins_endpoint_servicebus : (
+        (v.servicebus_primary_connection_string_key_vault_id == null) == (v.servicebus_primary_connection_string_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both servicebus_primary_connection_string_key_vault_id and servicebus_primary_connection_string_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.digital_twins_endpoint_servicebus : (
+        (v.servicebus_secondary_connection_string_key_vault_id == null) == (v.servicebus_secondary_connection_string_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both servicebus_secondary_connection_string_key_vault_id and servicebus_secondary_connection_string_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.digital_twins_endpoint_servicebus : (
+        (v.dead_letter_storage_secret_key_vault_id == null) == (v.dead_letter_storage_secret_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both dead_letter_storage_secret_key_vault_id and dead_letter_storage_secret_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.digital_twins_endpoint_servicebus : (
         (length(v.name) >= 3 && length(v.name) <= 63) && (can(regex("^[A-Za-z0-9][A-Za-z0-9-]+[A-Za-z0-9]$", v.name)))
       )
     ])
     error_message = "all of: must be between 3 and 63 characters; must begin with a letter or number, end with a letter or number and contain only letters, numbers, and hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.digital_twins_endpoint_servicebus : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.digital_twins_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -88,6 +120,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
